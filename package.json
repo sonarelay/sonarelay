@@ -15,7 +15,7 @@
     "dist": "node scripts/dist.cjs",
     "dist:unpacked": "node scripts/dist.cjs --unpacked",
     "test:shutdown": "npm run build && node scripts/run-shutdown-smoke.cjs",
-    "postinstall": "node scripts/patch-airplay.cjs && node scripts/patch-cast.cjs",
+    "postinstall": "install-electron && node scripts/patch-airplay.cjs && node scripts/patch-cast.cjs",
     "prebuild": "node scripts/patch-airplay.cjs && node scripts/patch-cast.cjs",
     "test:airplay:electron": "node scripts/run-airplay-electron-crypto.cjs",
     "release": "node scripts/release.cjs",
