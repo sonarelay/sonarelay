@@ -1,0 +1,38 @@
+name: Windows build
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Configure the updater for this repository
+        run: npm run configure:github -- "$env:GITHUB_REPOSITORY"
+      - name: Check, test and build the installer
+        run: npm run dist
+      - name: Verify the installer and update metadata
+        run: node scripts/verify-dist.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonarelay-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/SonaRelay-Setup-*-x64.exe
+            dist/SonaRelay-Setup-*-x64.exe.blockmap
+            dist/SonaRelay-Setup-*-x64.exe.sha256
+            dist/latest.yml
+            dist/beta.yml
