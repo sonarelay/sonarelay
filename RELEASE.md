@@ -85,6 +85,18 @@ The update flow is intended for NSIS-installed builds. Development runs do not c
 
 Development uses `%APPDATA%\sonarelay-dev`, and installed builds use `%APPDATA%\sonarelay`. Each profile has its own Chromium session and cache and allows one running instance. Use `--user-data-dir` to choose another profile.
 
+## Publish a stable release with GitHub Actions
+
+Set a stable version in `package.json` and `package-lock.json` and add matching release notes to `CHANGELOG.md`. Commit and push all changes before tagging:
+
+```powershell
+git push origin main
+git tag v0.0.1
+git push origin v0.0.1
+```
+
+Watch **Actions ? Publish stable**. Only stable version tags trigger this workflow. The script verifies that the tag matches the package version, builds and verifies the installer, then publishes a full GitHub Release marked as latest with the installer, blockmap and `latest.yml`.
+
 ## Publish a beta with GitHub Actions
 
 Choose an unused beta version and update `package.json` and `package-lock.json` with npm. Add a matching `## [<version>]` section with release notes to `CHANGELOG.md`. Commit the version, changelog and workflow before tagging.

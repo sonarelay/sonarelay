@@ -12,14 +12,14 @@ const { request, publicRepository } = require('./github.cjs');
   const pkg = require('../package.json'), release = releaseVersion(pkg.version, channelIndex >= 0 ? process.argv[channelIndex + 1] : undefined);
   if (process.env.GITHUB_ACTIONS === 'true') {
     const expectedRef = `refs/tags/v${pkg.version}`;
-    if (release.channel !== 'beta' || process.env.GITHUB_EVENT_NAME !== 'push' || process.env.GITHUB_REF !== expectedRef) {
-      throw new Error(`GitHub Actions can publish a beta only from its matching tag: ${expectedRef}.`);
+    if (process.env.GITHUB_EVENT_NAME !== 'push' || process.env.GITHUB_REF !== expectedRef) {
+      throw new Error(`GitHub Actions can publish only from its matching version tag: ${expectedRef}.`);
     }
     if (process.env.GITHUB_REPOSITORY?.toLowerCase() !== `${owner}/${repo}`.toLowerCase()) {
       throw new Error('The workflow repository must match release.config.json.');
     }
   } else if (process.env.CI) {
-    throw new Error('Use the GitHub Actions beta release workflow or publish locally.');
+    throw new Error('Use a GitHub Actions release workflow or publish locally.');
   } else if (!process.env.GH_TOKEN) {
     const localEnv = path.join(root, '.env');
     const repositoryRoot = spawnSync('git', ['rev-parse', '--show-toplevel'], {

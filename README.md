@@ -8,9 +8,15 @@
 
 SonaRelay показывает текущую композицию Windows в компактном окне поверх других приложений и передаёт звук на сетевой ресивер. GSMTC предоставляет исполнителя, название и обложку. WASAPI Process Loopback захватывает PCM из дерева процессов исходного приложения.
 
+![SonaRelay: список проверенных сетевых приёмников](assets/screenshot-receivers.png)
+
+На снимке представлены сетевые приёмники, проверенные в работе с SonaRelay.
+
 ### Запуск
 
-Нужны Windows 11 x64, Node.js 24 и npm. Из папки проекта в PowerShell выполните:
+Для сетевой трансляции рекомендуется Windows 11 x64. На обновлённой Windows 10 22H2 x64 захват звука приложений тоже может работать. Трансляция через SonaRelay на этой версии Windows пока не проверена.
+
+Для запуска из исходников нужны Node.js 24 и npm. Из папки проекта в PowerShell выполните:
 
 ```powershell
 npm.cmd ci
@@ -27,9 +33,15 @@ SonaRelay выбирает воспроизводящий сеанс GSMTC с п
 
 SonaRelay is a compact, always-on-top Windows media panel. It displays the artist, track and artwork from GSMTC and relays PCM from the source process tree using WASAPI Process Loopback.
 
-On Windows 11 x64, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.cmd start` in PowerShell from the project directory. Start music in an external browser or another Windows app that publishes a media session. Select a network interface and a receiver on your LAN to stream to DLNA, BluOS, Google Cast, AirPlay 2 or Squeezelite. Control the track in the source app and the output volume in SonaRelay.
+![SonaRelay: tested network receivers](assets/screenshot-receivers.png)
 
-Download the installer from the **sonarelay-windows-x64** artifact of a successful **Windows build** run in GitHub Actions. See [RELEASE.md](RELEASE.md) for build and release commands.
+The screenshot shows network receivers tested with SonaRelay.
+
+Windows 11 x64 is recommended for network streaming. Per-app audio capture may also work on an updated Windows 10 22H2 x64 installation. SonaRelay streaming on that Windows version has yet to be tested.
+
+To run from source, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.cmd start` in PowerShell from the project directory. Start music in an external browser or another Windows app that publishes a media session. Select a network interface and a receiver on your LAN to stream to DLNA, BluOS, Google Cast, AirPlay 2 or Squeezelite. Control the track in the source app and the output volume in SonaRelay.
+
+Download the Windows x64 installer from [GitHub Releases](https://github.com/sonarelay/sonarelay/releases/latest). See [RELEASE.md](RELEASE.md) for build and release commands.
 
 Capture requires an identifiable source process tree and includes audio from other playing tabs in the same browser. Local playback continues. **This computer** controls Windows master volume.
 
