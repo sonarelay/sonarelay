@@ -57,27 +57,27 @@ npm.cmd run build
 
 ## Проверенные устройства / Tested devices
 
-✅ — работает, проверено с SonaRelay. · — работа с SonaRelay не проверена; это не означает отсутствие поддержки протокола устройством.
+✅ — работает, проверено с SonaRelay. <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> — протокол не поддерживается устройством.
 
-✅ — tested and working with SonaRelay. · — not tested with SonaRelay; this does not imply that the device lacks protocol support.
+✅ — tested and working with SonaRelay. <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> — protocol not supported by the device.
 
 ### Network speakers / Сетевые колонки
 
 | Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| [Bluesound PULSE FLEX 2i](https://www.bluesound.com/products/pulse-flex-2i) | · | ✅ | · | ✅ | · |
-| [Bluesound PULSE MINI (Gen 1)](https://www.bluesound.com/products/pulse-mini-gen1) | · | ✅ | · | · | · |
+| [Bluesound PULSE FLEX 2i](https://www.bluesound.com/products/pulse-flex-2i) | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> |
+| [Bluesound PULSE MINI (Gen 1)](https://www.bluesound.com/products/pulse-mini-gen1) | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> |
 
 ### Network DAC / Сетевые ЦАП
 
 | Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| [PS Audio DirectStream Junior](https://cdn.shopify.com/s/files/1/0672/2283/1394/files/DirectStream-Junior-Rev-A-V5.pdf?v=1668767141) | ✅ | · | · | · | · |
-| [WiiM Pro](https://wiimhome.com/wiimpro/overview) | ✅ | · | ✅ | ✅ | ✅ |
+| [PS Audio DirectStream Junior](https://cdn.shopify.com/s/files/1/0672/2283/1394/files/DirectStream-Junior-Rev-A-V5.pdf?v=1668767141) | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> |
+| [WiiM Pro](https://wiimhome.com/wiimpro/overview) | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | ✅ | ✅ |
 
 ### Другие устройства / Other devices
 
 | Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| Sony KD-75XD8505 | · | · | ✅ | · | · |
-| Sony KDL-50W808C | · | · | ✅ | · | · |
+| Sony KD-75XD8505 | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> |
+| Sony KDL-50W808C | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | ✅ | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> | <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> |

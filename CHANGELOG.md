@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.2-beta.3] - 2026-12-26
+
+- Mark unsupported device protocols with a gray circled minus in the README compatibility tables.
+- Update the Russian and English compatibility legends.
+
 ## [0.0.2-beta.2] - 2026-12-26
 
 - Document tested receivers and network protocols in a compatibility table grouped by device type.
