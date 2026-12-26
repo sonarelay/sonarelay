@@ -31,3 +31,8 @@ onUnmounted(() => { disposed = true; cleanup?.(); });
     <AppUpdates />
   </aside>
 </template>
+<style scoped>
+header > img {
+  clip-path: inset(1px round 26%);
+}
+</style>

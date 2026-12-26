@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.2-beta.1] - 2026-12-26
+
+- Replace the SonaRelay logo throughout the interface, application icons, installer and documentation.
+- Clip the logo background to its rounded outline in the application window.
+
 ## [0.0.1] - 2026-12-25
 
 - First stable release of SonaRelay as a standalone Windows network audio relay.

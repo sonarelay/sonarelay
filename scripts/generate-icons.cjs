@@ -9,8 +9,8 @@ app.whenReady().then(async()=>{
  try{
   await window.loadURL('data:text/html,<html></html>');
   const logo=fs.readFileSync(path.join(root,'assets/logo.svg'),'utf8');
-  // Keep the complete supplied mark, centered on a transparent square.
-  const square=logo.replace('viewBox="0 0 240 100"','viewBox="0 -70 240 240"').replace('width="190px"','width="256" height="256"');
+  // The supplied logo is already square. Preserve the complete artwork.
+  const square=logo;
   const publicDir=path.join(root,'src/renderer/public');fs.mkdirSync(publicDir,{recursive:true});
   fs.writeFileSync(path.join(publicDir,'favicon.svg'),square);
   const sizes=[16,24,32,48,64,128,256],pngs=[];
