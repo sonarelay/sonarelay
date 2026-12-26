@@ -4,6 +4,8 @@
 
 [Русский](#русский) · [English](#english)
 
+**[Скачать последнюю стабильную версию / Download the latest stable release](https://github.com/sonarelay/sonarelay/releases/latest)**
+
 ## Русский
 
 SonaRelay показывает текущую композицию Windows в компактном окне поверх других приложений и передаёт звук на сетевой ресивер. GSMTC предоставляет исполнителя, название и обложку. WASAPI Process Loopback захватывает PCM из дерева процессов исходного приложения.

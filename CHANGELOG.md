@@ -2,6 +2,13 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.2] - 2026-12-26
+
+- Introduce the new SonaRelay logo across the interface, application icons, installer and documentation.
+- Clip the logo background to its rounded outline in the application window.
+- Document tested receivers and supported network protocols, grouped by device type, with product links and support indicators.
+- Add a permanent link to the latest stable release at the top of the README.
+
 ## [0.0.2-beta.3] - 2026-12-26
 
 - Mark unsupported device protocols with a gray circled minus in the README compatibility tables.
