@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.2-beta.2] - 2026-12-26
+
+- Document tested receivers and network protocols in a compatibility table grouped by device type.
+- Add product and manual links for Bluesound PULSE MINI, PULSE FLEX 2i, WiiM Pro and PS Audio DirectStream Junior.
+
 ## [0.0.2-beta.1] - 2026-12-26
 
 - Replace the SonaRelay logo throughout the interface, application icons, installer and documentation.

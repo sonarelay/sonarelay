@@ -54,3 +54,30 @@ npm.cmd run build
 ```
 
 [Релизы и обновления / Releases and updates](RELEASE.md) · [История версий / Changelog](CHANGELOG.md) · [Лицензия / License](LICENSE)
+
+## Проверенные устройства / Tested devices
+
+✅ — работает, проверено с SonaRelay. · — работа с SonaRelay не проверена; это не означает отсутствие поддержки протокола устройством.
+
+✅ — tested and working with SonaRelay. · — not tested with SonaRelay; this does not imply that the device lacks protocol support.
+
+### Network speakers / Сетевые колонки
+
+| Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| [Bluesound PULSE FLEX 2i](https://www.bluesound.com/products/pulse-flex-2i) | · | ✅ | · | ✅ | · |
+| [Bluesound PULSE MINI (Gen 1)](https://www.bluesound.com/products/pulse-mini-gen1) | · | ✅ | · | · | · |
+
+### Network DAC / Сетевые ЦАП
+
+| Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| [PS Audio DirectStream Junior](https://cdn.shopify.com/s/files/1/0672/2283/1394/files/DirectStream-Junior-Rev-A-V5.pdf?v=1668767141) | ✅ | · | · | · | · |
+| [WiiM Pro](https://wiimhome.com/wiimpro/overview) | ✅ | · | ✅ | ✅ | ✅ |
+
+### Другие устройства / Other devices
+
+| Устройство / Device | DLNA | BluOS | Google Cast | AirPlay 2 | Squeezelite |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Sony KD-75XD8505 | · | · | ✅ | · | · |
+| Sony KDL-50W808C | · | · | ✅ | · | · |
