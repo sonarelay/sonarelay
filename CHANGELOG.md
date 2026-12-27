@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.3-beta.1] - 2026-12-27
+
+- Send 44.1 kHz PCM directly to the AirPlay 2 queue, avoiding the FFmpeg process for standard Windows audio capture.
+- Document audio formats and transports for each supported network output in the Russian and English README sections.
+
 ## [0.0.2] - 2026-12-26
 
 - Introduce the new SonaRelay logo across the interface, application icons, installer and documentation.

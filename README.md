@@ -31,6 +31,18 @@ npm.cmd start
 
 SonaRelay выбирает воспроизводящий сеанс GSMTC с приоритетом для текущего сеанса Windows. Для трансляции программа должна однозначно определить дерево процессов источника. Захват включает звук одновременно играющих вкладок этого браузера. Локальное воспроизведение продолжается. Выход «Этот компьютер» управляет общей громкостью Windows.
 
+### Как передаётся звук
+
+WASAPI захватывает звук приложения в стерео PCM 44,1 кГц / 16 бит. Дальнейшая обработка зависит от выхода.
+
+| Выход | Обработка и передача |
+| --- | --- |
+| DLNA | FFmpeg кодирует звук в FLAC. Если приёмник сообщает о поддержке MP3 без FLAC, используется MP3. Приёмник читает поток по HTTP. |
+| BluOS | FFmpeg кодирует звук в FLAC, приёмник читает поток по HTTP. |
+| Google Cast | FFmpeg кодирует звук в MP3, приёмник читает поток по HTTP. |
+| Squeezelite | FFmpeg кодирует звук в FLAC. Команда SlimProto запускает чтение потока по HTTP. |
+| AirPlay 2 | PCM 44,1 кГц поступает прямо в очередь. FFmpeg нужен для преобразования входа с другой частотой. Звук упаковывается в ALAC и отправляется по RTP/UDP. |
+
 ## English
 
 SonaRelay is a compact, always-on-top Windows media panel. It displays the artist, track and artwork from GSMTC and relays PCM from the source process tree using WASAPI Process Loopback.
@@ -46,6 +58,18 @@ To run from source, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.c
 Download the Windows x64 installer from [GitHub Releases](https://github.com/sonarelay/sonarelay/releases/latest). See [RELEASE.md](RELEASE.md) for build and release commands.
 
 Capture requires an identifiable source process tree and includes audio from other playing tabs in the same browser. Local playback continues. **This computer** controls Windows master volume.
+
+### Audio streaming
+
+WASAPI captures the app's audio as 44.1 kHz, 16-bit stereo PCM. Each output handles it as follows.
+
+| Output | Processing and transport |
+| --- | --- |
+| DLNA | FFmpeg encodes FLAC by default. It uses MP3 if the receiver advertises MP3 support without FLAC. The receiver reads the stream over HTTP. |
+| BluOS | FFmpeg encodes FLAC and the receiver reads the stream over HTTP. |
+| Google Cast | FFmpeg encodes MP3 and the receiver reads the stream over HTTP. |
+| Squeezelite | FFmpeg encodes FLAC. A SlimProto command tells the player to read the stream over HTTP. |
+| AirPlay 2 | 44.1 kHz PCM goes straight into the queue. FFmpeg resamples inputs at other rates. The output packages audio as ALAC and sends it over RTP/UDP. |
 
 ## Разработка / Development
 

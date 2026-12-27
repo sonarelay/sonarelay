@@ -10,6 +10,7 @@ import { ffmpegPath } from '../audio/flac-encoder';
 import { airplayLibrary } from './library';
 import { PcmQueue } from './pcm-queue';
 import type { AirPlayConnection, PtpEngine, NtpTimingResponder, RealtimeSender } from '@sonn-audio/node-airplay';
+const airplaySampleRate=44100;
 export class AirplayOutput extends EventEmitter {
  private connection?:AirPlayConnection;
  private ptp?:PtpEngine;
@@ -18,7 +19,7 @@ export class AirplayOutput extends EventEmitter {
  private sockets:Socket[]=[];
  private resampler?:ChildProcessWithoutNullStreams;
  private engine?:AudioEngine;
- private queue=new PcmQueue(44100*4*2);
+ private queue=new PcmQueue(airplaySampleRate*4*2);
  private clock?:NodeJS.Timeout;
  private started=false;
  private paused=false;
@@ -71,8 +72,16 @@ export class AirplayOutput extends EventEmitter {
    this.ensureOpen();
    this.sender=new ap.RealtimeSender({host:this.device.ip,dataPort:stream.dataPort,controlPort:stream.controlPort,audioKey:connection.hap.sharedSecret,ptp:this.ptp,timing:this.timing,leadMs:2000,onLog:message=>{if(/failed/i.test(message))this.emit('diagnostic',message);}},data,control);
    await ap.setMetadata(connection.rtsp,connection.sessionUrl,{title,artist:'SonaRelay'},this.sender.rtpPosition);
-   this.ensureOpen();this.engine=engine;
-   const child=spawn(ffmpegPath(),['-hide_banner','-loglevel','error','-f','s16le','-ar',String(engine.format.sampleRate),'-ac','2','-i','pipe:0','-ar','44100','-ac','2','-f','s16le','-flush_packets','1','pipe:1'],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+   this.ensureOpen();this.attachEngine(engine);
+  }catch(error){await this.stop();throw error;}
+ }
+ private attachEngine(engine:AudioEngine){
+  this.engine=engine;
+  if(engine.format.sampleRate!==airplaySampleRate)this.startResampler(engine.format.sampleRate);
+  engine.on('pcm',this.write);
+ }
+ private startResampler(sampleRate:number){
+   const child=spawn(ffmpegPath(),['-hide_banner','-loglevel','error','-f','s16le','-ar',String(sampleRate),'-ac','2','-i','pipe:0','-ar',String(airplaySampleRate),'-ac','2','-f','s16le','-flush_packets','1','pipe:1'],{windowsHide:true,stdio:['pipe','pipe','pipe']});
    this.resampler=child;
    child.on('error',error=>this.fail(`AirPlay 2 FFmpeg: ${error.message}`));
    child.stdin.on('error',error=>{if(!this.closed)this.fail(error.message);});
@@ -81,15 +90,20 @@ export class AirplayOutput extends EventEmitter {
     if(this.closed||this.paused)return;
     const joined=this.pcmTail.length?Buffer.concat([this.pcmTail,data]):data;
     const bytes=joined.length-joined.length%4;this.pcmTail=Buffer.from(joined.subarray(bytes));
-    try{this.queue.push(joined.subarray(0,bytes));}catch(error){this.fail((error as Error).message);}
+    this.enqueue(joined.subarray(0,bytes));
    });
    child.stderr.on('data',data=>{this.stderr=(this.stderr+String(data)).slice(-2000);});
    child.on('exit',code=>{if(!this.closed)this.fail(runtimeMessage('runtime007', {p0: code, p1: this.stderr}));});
-   engine.on('pcm',this.write);
-  }catch(error){await this.stop();throw error;}
+ }
+ private enqueue(pcm:Buffer){
+  try{this.queue.push(pcm);}catch(error){this.fail((error as Error).message);}
  }
  private write=(pcm:Buffer)=>{
-  if(this.closed||!this.resampler)return;
+  if(this.closed)return;
+  if(!this.resampler){
+   if(!this.paused)this.enqueue(pcm);
+   return;
+  }
   if(this.resampler.stdin.writableLength>(this.engine?.format.sampleRate??48000)*4*2){this.fail(runtimeMessage('runtime008'));return;}
   this.resampler.stdin.write(pcm);
  };
@@ -97,16 +111,16 @@ export class AirplayOutput extends EventEmitter {
   if(this.closed||!this.sender)throw new Error(runtimeMessage('runtime009'));
   if(this.started){this.buffering=true;this.paused=false;return;}
   const deadline=Date.now()+4000;
-  while(this.queue.bytes<44100 && Date.now()<deadline && !this.closed)await new Promise(resolve=>setTimeout(resolve,20));
-  if(this.closed||this.queue.bytes<44100)throw new Error(runtimeMessage('runtime010'));
+  while(this.queue.bytes<airplaySampleRate && Date.now()<deadline && !this.closed)await new Promise(resolve=>setTimeout(resolve,20));
+  if(this.closed||this.queue.bytes<airplaySampleRate)throw new Error(runtimeMessage('runtime010'));
   this.sender.start();this.started=true;
   const start=process.hrtime.bigint();let sent=0;
   this.clock=setInterval(()=>{
    if(this.closed||!this.sender)return;
    try{
-    const due=Math.floor(Number(process.hrtime.bigint()-start)/1e9*44100/352)+1;
+    const due=Math.floor(Number(process.hrtime.bigint()-start)/1e9*airplaySampleRate/352)+1;
     if(due-sent>250)throw new Error(runtimeMessage('runtime011'));
-    if(this.buffering&&this.queue.bytes>=44100)this.buffering=false;
+    if(this.buffering&&this.queue.bytes>=airplaySampleRate)this.buffering=false;
     for(let n=0;sent<due&&n<32;n++,sent++){
      const pcm=this.paused||this.buffering?undefined:this.queue.read(352*4);
      if(!pcm&&!this.paused&&!this.buffering)this.underruns++;

@@ -3,6 +3,24 @@ const {test}=require('node:test');const assert=require('node:assert/strict');
 const {PcmQueue}=require('../src/main/airplay2/pcm-queue.ts');
 const {airplayAdvertisements}=require('../src/main/airplay2/discovery.ts');
 const {AirplayOutput}=require('../src/main/airplay2/output.ts');
+const {EventEmitter}=require('node:events');
+test('AirPlay queues native PCM directly and discards PCM while paused',async()=>{
+ const output=new AirplayOutput({ip:'192.168.1.18'},'192.168.1.14');
+ const engine=new EventEmitter();
+ engine.format={sampleRate:44100,channels:2,bitDepth:16};
+ const pcm=Buffer.from([1,2,3,4]);
+ output.attachEngine(engine);
+ try{
+  assert.equal(output.resampler,undefined);
+  engine.emit('pcm',pcm);
+  assert.deepEqual(output.queue.read(pcm.length),pcm);
+  engine.emit('pcm',pcm);
+  output.pause();
+  engine.emit('pcm',pcm);
+  assert.equal(output.queue.bytes,0);
+ }finally{await output.stop();}
+ assert.equal(engine.listenerCount('pcm'),0);
+});
 test('AirPlay PCM FIFO preserves frames across chunks and limits memory',()=>{
  const q=new PcmQueue(16);q.push(Buffer.from([1,2,3,4,5,6,7,8]));q.push(Buffer.from([9,10,11,12]));
  assert.deepEqual([...q.read(4)],[1,2,3,4]);assert.equal(q.read(12),undefined);assert.equal(q.bytes,8);
