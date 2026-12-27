@@ -2,6 +2,12 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.3] - 2026-12-27
+
+- Send 44.1 kHz PCM directly to the AirPlay 2 queue, avoiding the FFmpeg process for standard Windows audio capture.
+- Explain what SonaRelay does and list the supported network outputs at the start of each README language section.
+- Document audio formats and transports for each supported network output.
+
 ## [0.0.3-beta.1] - 2026-12-27
 
 - Send 44.1 kHz PCM directly to the AirPlay 2 queue, avoiding the FFmpeg process for standard Windows audio capture.

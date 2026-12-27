@@ -2,6 +2,10 @@
 
 <p align="center"><img src="assets/logo.svg" alt="SonaRelay" width="240"></p>
 
+**Слушайте звук с Windows на любимой акустике.** SonaRelay передаёт музыку из браузера и других приложений на сетевые колонки и ресиверы. Выберите, где будет играть звук, настройте громкость и следите за текущим треком в компактном окне.
+
+Поддерживаются DLNA, BluOS, Google Cast, AirPlay 2 и Squeezelite (SlimProto).
+
 [Русский](#русский) · [English](#english)
 
 **[Скачать последнюю стабильную версию / Download the latest stable release](https://github.com/sonarelay/sonarelay/releases/latest)**
@@ -44,6 +48,10 @@ WASAPI захватывает звук приложения в стерео PCM 
 | AirPlay 2 | PCM 44,1 кГц поступает прямо в очередь. FFmpeg нужен для преобразования входа с другой частотой. Звук упаковывается в ALAC и отправляется по RTP/UDP. |
 
 ## English
+
+**Play audio from Windows on your favorite speakers.** SonaRelay streams music from your browser and other apps to network speakers and receivers. Choose where to listen, adjust the volume, and see what’s playing in a compact window.
+
+Supported outputs include DLNA, BluOS, Google Cast, AirPlay 2, and Squeezelite (SlimProto).
 
 SonaRelay is a compact, always-on-top Windows media panel. It displays the artist, track and artwork from GSMTC and relays PCM from the source process tree using WASAPI Process Loopback.
 
