@@ -151,7 +151,7 @@ export class LiveSession extends EventEmitter {
    this.publish();return {...this.state};
   }catch(error){playbackLog('relay.beginError',{sessionId:this.state.sessionId,error:playbackError(error)});await this.stop();throw error;}
  }
- async connect(sessionId:string){
+ async connect(sessionId:string,manageVolume=true){
   if(this.commandBusy)throw new Error(runtimeMessage('runtime034'));
   if(!this.state.active||sessionId!==this.state.sessionId)throw new Error(runtimeMessage('runtime032'));
   if(this.connected)return {...this.state};
@@ -160,12 +160,13 @@ export class LiveSession extends EventEmitter {
   const ensureActive=()=>{if(!this.state.active||this.state.sessionId!==id)throw new Error(runtimeMessage('runtime035'));};
   try{
    if(!this.engine?.bytes)throw new Error(runtimeMessage('runtime036'));
-   if(this.volumeSupported){
+   if(this.volumeSupported&&manageVolume){
     const output=this.airplay??controller;
-    try{
-     const volume=readVolume((await output.volume()).CurrentVolume);ensureActive();
-     this.state.volume=volume;
-    }catch{throw new Error('volume.unavailable');}
+    let volume:number|null=null;
+    try{volume=readVolume((await output.volume()).CurrentVolume);}
+    catch{ /* Playback can use the receiver's own volume control. */ }
+    ensureActive();
+    this.state.volume=volume;
    }
    if(this.airplay){const output=this.airplay;await output.play();this.playbackStartedAt=Date.now();ensureActive();this.connected=true;this.awaitingPlayback=true;this.state.connected=true;this.state.status=runtimeMessage('runtime037');this.publish();return {...this.state};}
    await controller.setUri(this.url,this.streamTitle,undefined,this.state.encoding==='mp3'?'audio/mpeg':'audio/flac');ensureActive();

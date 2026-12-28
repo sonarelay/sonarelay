@@ -2,6 +2,11 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.4-beta.2] - 2026-12-28
+
+- Start streaming when a network receiver cannot confirm its volume, and let listeners adjust the volume on the receiver.
+- Retry DLNA volume readback when a receiver still reports its previous level after a successful volume change.
+
 ## [0.0.4-beta.1] - 2026-12-28
 
 - Replace the README screenshots with Russian and English demo videos.

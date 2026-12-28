@@ -30,11 +30,12 @@ const router=new SelectionRouter(
  async(id,signal)=>{
   await receiverVolume.ready(id);
   signal.throwIfAborted();
+  const manageVolume=receiverVolume.value!==null;
   const session=await ipc.liveBegin(id);
   const stop=()=>ipc.liveStop(session.sessionId);
   try {
    signal.throwIfAborted();
-   await ipc.liveConnect(session.sessionId);
+   await ipc.liveConnect(session.sessionId,manageVolume);
    return {stop};
   } catch(error) {
    await stop().catch(()=>{});
@@ -47,7 +48,7 @@ const unsubscribe=ipc.onLiveState(value=>{
  if(disposed)return;
  if(value.deviceId===devices.selectedId || value.sessionId===live.value?.sessionId)live.value=value;
  if(value.deviceId===devices.selectedId){
-  receiverVolume.observe(value.deviceId,value.volume);
+  if(value.connected)receiverVolume.observe(value.deviceId,value.volume);
   if(value.active&&value.playbackReady){waitingSince.value=null;message.value='playback.ready';}
   else if(message.value==='playback.ready')message.value='';
   if(value.error)waitingSince.value=null;
@@ -77,7 +78,12 @@ onMounted(()=>{volumeRefresh=setInterval(()=>{if(isLocal.value&&!receiverVolume.
 onUnmounted(()=>{disposed=true;revision++;clearInterval(volumeRefresh);receiverVolume.reset();unsubscribe();void router.stop().catch(console.error);});
 async function loadVolume(){
  const id=devices.selectedId;
- if(!receiverVolume.initialized){await receiverVolume.select(id,!!(isLocal.value||supported('SetVolume'))).catch(()=>{});return;}
+ if(!receiverVolume.initialized){
+  try{await receiverVolume.select(id,!!(isLocal.value||supported('SetVolume')));}
+  catch{return;}
+  if(id===devices.selectedId&&receiverVolume.canStart&&!isLocal.value&&props.playing&&props.sourceId&&!busy.value&&!isLive.value)await routeSelection(id);
+  return;
+ }
  if(id&&(isLocal.value||supported('SetVolume')))await receiverVolume.request(id);
 }
 watch([()=>devices.selectedId,()=>selected.value?.id],()=>{
@@ -118,7 +124,7 @@ function cancelVolumePreview(){
    <input :key="devices.selectedId" type="range" min="0" max="100" :value="volumeValue??0" :aria-valuetext="volumeValue===null?t(isLocal?'volume.windowsUnknown':'volume.unknown'):n(volumeValue)" :disabled="busy||receiverVolume.busy||volumeValue===null" @input="previewVolume" @change="volume" @pointercancel="cancelVolumePreview" @blur="cancelVolumePreview">
   </label>
   <p v-if="isLocal&&receiverVolume.muted">{{ t('volume.windowsMuted') }}</p>
-  <p v-if="receiverVolume.error||(!receiverVolume.initialized&&!receiverVolume.busy&&(isLocal||supported('SetVolume')))" class="error" role="alert">{{ localizeError(receiverVolume.error||'volume.selectionFailed') }} <button type="button" :disabled="receiverVolume.busy" @click="loadVolume">{{ t('volume.retry') }}</button></p>
+  <p v-if="receiverVolume.error||(!receiverVolume.initialized&&!receiverVolume.busy&&(isLocal||supported('SetVolume')))" class="error" role="alert">{{ localizeError(receiverVolume.error||'volume.selectionFailed') }} <button type="button" :disabled="busy||receiverVolume.busy" @click="loadVolume">{{ t('volume.retry') }}</button></p>
   <p v-if="message" role="status">{{ t(message) }}</p>
   <p v-if="routeError||(!isLocal&&live?.error)" class="error" role="alert">
    {{ localizeError(routeError||live?.error) }}

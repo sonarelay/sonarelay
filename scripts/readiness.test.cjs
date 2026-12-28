@@ -63,15 +63,16 @@ test('starting a stream reads but never resets the volume chosen before playback
  }
 });
 
-test('an unreadable volume cannot start receiver playback',async()=>{
- for(const mode of ['read-error','unknown']){
+test('receiver playback starts with manual volume when remote volume is unavailable',async()=>{
+ for(const mode of ['read-error','unknown','disabled']){
   const live=session(),calls=[];live.connected=false;live.volumeSupported=true;live.engine={bytes:4,stop:async()=>{}};
   live.controller={
-   async volume(){if(mode==='read-error')throw Error('Receiver unavailable');return {CurrentVolume:''};},
+   async volume(){calls.push('volume');if(mode==='read-error')throw Error('Receiver unavailable');return {CurrentVolume:''};},
    async setUri(){calls.push('uri');},async play(){calls.push('play');},async stop(){calls.push('stop');}
   };
-  await assert.rejects(live.connect('test'),/volume.unavailable/);
-  assert.equal(calls.includes('uri'),false);assert.equal(calls.includes('play'),false);assert.equal(live.state.active,false);
+  await live.connect('test',mode!=='disabled');
+  assert.deepEqual(calls,mode==='disabled'?['uri','play']:['volume','uri','play']);
+  assert.equal(live.state.volume,null);
  }
 });
 

@@ -24,7 +24,7 @@ export interface BridgeApi {
   getMetadata():Promise<MusicMetadataSnapshot>;
   onMetadata(callback:(snapshot:MusicMetadataSnapshot)=>void):()=>void;
   liveBegin(deviceId:string):Promise<LiveState>;
-  liveConnect(sessionId:string):Promise<LiveState>;
+  liveConnect(sessionId:string,manageVolume?:boolean):Promise<LiveState>;
   liveStop(sessionId:string):Promise<void>;
   onLiveState(callback:(state:LiveState)=>void):()=>void;
   getState(): Promise<DiscoveryState>;

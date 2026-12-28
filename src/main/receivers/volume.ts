@@ -1,4 +1,6 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import type { RendererDevice } from '../../shared/types';
+import { INITIAL_OUTPUT_VOLUME } from '../../shared/volume';
 import { receiverController } from './controller';
 
 function supports(device:RendererDevice,action:string){return device.capabilities?.includes(action)||device.services.some(service=>service.actions.includes(action));}
@@ -21,8 +23,17 @@ export async function receiverVolume(device:RendererDevice,devices:RendererDevic
  const controller=factory(target,address);
  try{
   if(value!==undefined)await controller.volume(value);
-  const response=await controller.volume();
-  return readVolume(response.CurrentVolume);
+  const read=async()=>readVolume((await controller.volume()).CurrentVolume);
+  let volume=await read();
+  if(target.protocol==='dlna'&&value===INITIAL_OUTPUT_VOLUME){
+   // Some renderers report the old level immediately after acknowledging SetVolume.
+   for(const wait of [150,350]){
+    if(volume<=INITIAL_OUTPUT_VOLUME)break;
+    await delay(wait);
+    volume=await read();
+   }
+  }
+  return volume;
  }finally{
   // A volume-only Cast connection owns no media session; this closes its socket
   // without issuing STOP. DLNA and BluOS requests have no persistent connection.

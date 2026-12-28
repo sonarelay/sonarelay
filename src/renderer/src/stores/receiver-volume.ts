@@ -22,14 +22,21 @@ export const useReceiverVolume=defineStore('receiver-volume',()=>{
   finally{if(current===revision)busy.value=false;}
  }
  function observe(id:string,volume:number|null|undefined){
-  if(!busy.value&&id===deviceId.value&&typeof volume==='number'&&Number.isFinite(volume)&&volume>=0&&volume<=100)value.value=volume;
+  if(!controlled.value||busy.value||id!==deviceId.value)return;
+  if(volume===null&&initialized.value)controlled.value=false;
+  if(volume===null||(typeof volume==='number'&&Number.isFinite(volume)&&volume>=0&&volume<=100))value.value=volume;
  }
  function select(id:string,canControl:boolean){
   reset(id);controlled.value=canControl;initialized.value=!canControl;
   const current=selectionRevision;
   selection=canControl?request(id,INITIAL_OUTPUT_VOLUME).then(state=>{
    if(current!==selectionRevision)return;
-   if(!state||state.volume>INITIAL_OUTPUT_VOLUME){value.value=null;error.value=error.value||'volume.selectionFailed';throw new Error('volume.selectionFailed');}
+   if(!state||state.volume>INITIAL_OUTPUT_VOLUME){
+    value.value=null;
+    if(id===LOCAL_OUTPUT_ID){error.value=error.value||'volume.selectionFailed';throw new Error('volume.selectionFailed');}
+    controlled.value=false;
+    error.value='';
+   }
    initialized.value=true;
   }):Promise.resolve();
   void selection.catch(()=>{});

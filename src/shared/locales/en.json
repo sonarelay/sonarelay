@@ -184,7 +184,7 @@
   "volume.loading": "Reading receiver volume…",
   "volume.startupFailed": "Could not confirm receiver volume at 10 or lower. Playback was not started.",
   "volume.selectionFailed": "Could not confirm volume 10 when selecting this output. Retry before starting playback.",
-  "volume.unknown": "Receiver volume is unavailable",
+  "volume.unknown": "Adjust volume on the receiver",
   "volume.retry": "Read volume again",
   "volume.invalid": "Volume must be between 0 and 100.",
   "volume.unsupported": "This receiver does not support volume control.",

@@ -15,6 +15,17 @@ test('standby receiver volume reads and writes without any playback or transport
  }
 });
 
+test('DLNA confirms a delayed initial volume without repeating the write',async()=>{
+ const speaker=device(),calls=[];
+ const levels=[32,32,10];
+ const controller={async volume(value){
+  calls.push(value);
+  return value===undefined?{CurrentVolume:levels.shift()}:{};
+ }};
+ assert.equal(await receiverVolume(speaker,[speaker],'192.168.1.14',10,()=>controller),10);
+ assert.deepEqual(calls,[10,undefined,undefined,undefined]);
+});
+
 test('AirPlay before playback uses only a matching physical receiver control API',async()=>{
  const airplay=device('airplay2'),other=device('dlna','wrong','192.168.1.99'),dlna=device('dlna','same');let target;
  const factory=d=>{target=d.id;return {volume:async()=>({CurrentVolume:19})};};
@@ -71,13 +82,15 @@ test('selection sets 10 before readiness and preserves later manual changes when
  await store.select('local-output',true);assert.equal(store.value,10);assert.deepEqual(calls.at(-1),{id:'local-output',value:10});
 });
 
-test('failed selection blocks startup; unsupported outputs never receive a volume command',async()=>{
+test('failed network volume selection leaves playback available with manual volume',async()=>{
  const {createPinia}=require('pinia'),{useReceiverVolume}=require('../src/renderer/src/stores/receiver-volume.ts');
  const store=useReceiverVolume(createPinia());let calls=0;
  window.bridge.receiverVolume=async id=>{calls++;return {deviceId:id,volume:80};};
- await assert.rejects(store.select('speaker',true),/selectionFailed/);assert.equal(store.canStart,false);
- await assert.rejects(store.ready('speaker'),/selectionFailed/);assert.equal(store.value,null);
+ await store.select('speaker',true);assert.equal(store.canStart,true);
+ await store.ready('speaker');store.observe('speaker',80);assert.equal(store.value,null);
  await store.select('fixed-output',false);await store.ready('fixed-output');assert.equal(store.canStart,true);assert.equal(calls,1);
+ window.bridge.windowsVolume=async()=>({volume:80,muted:false});
+ await assert.rejects(store.select('local-output',true),/selectionFailed/);assert.equal(store.canStart,false);
 });
 
 test('a volume response from a stopped session never overwrites the replacement session',async()=>{

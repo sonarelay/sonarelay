@@ -54,9 +54,9 @@ export function registerHandlers(window: BrowserWindow, discovery: Discovery, so
       return await live.begin(device, discovery.state.selectedAddress, sources.sampleRate, input);
     } finally { liveOperation = false; }
   });
-  handle('live:connect',async(_event,id:unknown)=>{
-    if(typeof id!=='string')throw new Error('Forbidden');
-    try { return await live.connect(id); }
+  handle('live:connect',async(_event,id:unknown,manageVolume:unknown)=>{
+    if(typeof id!=='string'||(manageVolume!==undefined&&typeof manageVolume!=='boolean'))throw new Error('Forbidden');
+    try { return await live.connect(id,manageVolume); }
     catch(error){playbackLog('relay.connectError',{sessionId:live.state.sessionId,error:playbackError(error)});throw error;}
   });
   handle('live:stop',async(_event,id:unknown)=>{

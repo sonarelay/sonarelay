@@ -20,7 +20,7 @@ const relay: Omit<BridgeApi, keyof typeof common> = {
     ipcRenderer.on('updates:state',listener);return ()=>ipcRenderer.removeListener('updates:state',listener);
   },
   liveBegin:id=>ipcRenderer.invoke('live:begin',id),
-  liveConnect:id=>ipcRenderer.invoke('live:connect',id),
+  liveConnect:(id,manageVolume)=>ipcRenderer.invoke('live:connect',id,manageVolume),
   liveStop:id=>ipcRenderer.invoke('live:stop',id),
   onLiveState:callback=>{
     const listener=(_event:Electron.IpcRendererEvent,state:LiveState)=>callback(state);
