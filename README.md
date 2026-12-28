@@ -14,9 +14,9 @@
 
 SonaRelay показывает текущую композицию Windows в компактном окне поверх других приложений и передаёт звук на сетевой ресивер. GSMTC предоставляет исполнителя, название и обложку. WASAPI Process Loopback захватывает PCM из дерева процессов исходного приложения.
 
-![SonaRelay: список проверенных сетевых приёмников](assets/screenshot-receivers.png)
+<video src="assets/SonaRelay-DA-Stereo-RU.mp4" controls preload="metadata"></video>
 
-На снимке представлены сетевые приёмники, проверенные в работе с SonaRelay.
+[Открыть демонстрацию SonaRelay на русском (MP4)](assets/SonaRelay-DA-Stereo-RU.mp4)
 
 ### Запуск
 
@@ -55,9 +55,9 @@ Supported outputs include DLNA, BluOS, Google Cast, AirPlay 2, and Squeezelite (
 
 SonaRelay is a compact, always-on-top Windows media panel. It displays the artist, track and artwork from GSMTC and relays PCM from the source process tree using WASAPI Process Loopback.
 
-![SonaRelay: tested network receivers](assets/screenshot-receivers.png)
+<video src="assets/SonaRelay-DA-Stereo-EN.mp4" controls preload="metadata"></video>
 
-The screenshot shows network receivers tested with SonaRelay.
+[Open the SonaRelay demo in English (MP4)](assets/SonaRelay-DA-Stereo-EN.mp4)
 
 Windows 11 x64 is recommended for network streaming. Per-app audio capture may also work on an updated Windows 10 22H2 x64 installation. SonaRelay streaming on that Windows version has yet to be tested.
 
