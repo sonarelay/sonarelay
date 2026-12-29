@@ -2,6 +2,7 @@ import { message as runtimeMessage } from '../../shared/messages';
 import type { RendererDevice } from '../../shared/types';
 import { soap } from './soap-client';
 import { didl } from './didl';
+import { playbackError, playbackLog } from '../runtime/playback-log';
 export class Controller {
  constructor(readonly device: RendererDevice, readonly address: string) {}
  async liveEncoding(): Promise<'flac' | 'mp3'> {
@@ -31,9 +32,15 @@ export class Controller {
  stop() { return this.av('Stop'); }
  transport() { return this.av('GetTransportInfo'); }
  position() { return this.av('GetPositionInfo'); }
- volume(value?: number) {
+ async volume(value?: number) {
   const service = this.device.services.find(s=>s.type.includes(':RenderingControl:'));
   if(!service) throw new Error(runtimeMessage('runtime082'));
-  return soap(service,value === undefined ? 'GetVolume' : 'SetVolume',{InstanceID:0,Channel:'Master',...(value === undefined ? {} : {DesiredVolume:Math.round(Math.max(0,Math.min(100,value)))})},this.address);
+  const action = value === undefined ? 'GetVolume' : 'SetVolume';
+  try {
+   return await soap(service,action,{InstanceID:0,Channel:'Master',...(value === undefined ? {} : {DesiredVolume:Math.round(Math.max(0,Math.min(100,value)))})},this.address);
+  } catch (error) {
+   playbackLog('dlna.volumeError', { action, error: playbackError(error) });
+   throw new Error('volume.dlnaRequestFailed');
+  }
  }
 }

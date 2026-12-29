@@ -2,6 +2,13 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.4] - 2026-12-29
+
+- Hide the volume slider when receiver volume control is unavailable and show where to adjust the volume.
+- Start streaming when a network receiver cannot confirm its volume. Retry DLNA volume readback when the receiver still reports the previous level.
+- Show a specific message when a DLNA volume request fails and record the error in the playback log.
+- Replace the README screenshots with Russian and English demo videos.
+
 ## [0.0.4-beta.2] - 2026-12-28
 
 - Start streaming when a network receiver cannot confirm its volume, and let listeners adjust the volume on the receiver.

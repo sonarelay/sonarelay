@@ -118,11 +118,11 @@ function cancelVolumePreview(){
    <p v-else>{{ t('playback.auto') }}</p>
    <p v-if="isLive">{{ t('playback.format', { encoding: (live?.encoding||'flac').toUpperCase(), rate: n(live?.sampleRate??0) }) }}<br>{{ localizeMessage(live?.status) }}<br><span v-if="live?.encoding==='alac'">{{ t('playback.alac', { rate: n(44100) }) }}<br>{{ t('playback.rtp', { packets: n(live?.packets??0), exchanges: n(live?.timingExchanges??0) }) }}<br>{{ t('playback.underruns', { count: n(live?.underruns??0) }) }}</span><br v-if="live?.encoding==='mp3'"><span v-if="live?.encoding==='mp3'">{{ t('playback.mp3') }}</span></p>
    </template>
-   <p v-if="selected?.protocol==='slimproto'">{{ t('playback.wiimVolume') }}</p>
   </template>
-  <label v-if="isLocal||supported('SetVolume')">{{ volumeValue===null?t(isLocal?(receiverVolume.busy?'volume.windowsLoading':'volume.windowsUnknown'):(receiverVolume.busy?'volume.loading':'volume.unknown')):t(isLocal?'volume.windowsLabel':'playback.volume', { value: n(volumeValue) }) }}
-   <input :key="devices.selectedId" type="range" min="0" max="100" :value="volumeValue??0" :aria-valuetext="volumeValue===null?t(isLocal?'volume.windowsUnknown':'volume.unknown'):n(volumeValue)" :disabled="busy||receiverVolume.busy||volumeValue===null" @input="previewVolume" @change="volume" @pointercancel="cancelVolumePreview" @blur="cancelVolumePreview">
+  <label v-if="isLocal||(supported('SetVolume')&&volumeValue!==null)">{{ volumeValue===null?t(receiverVolume.busy?'volume.windowsLoading':'volume.windowsUnknown'):t(isLocal?'volume.windowsLabel':'playback.volume', { value: n(volumeValue) }) }}
+   <input :key="devices.selectedId" type="range" min="0" max="100" :value="volumeValue??0" :aria-valuetext="volumeValue===null?t('volume.windowsUnknown'):n(volumeValue)" :disabled="busy||receiverVolume.busy||volumeValue===null" @input="previewVolume" @change="volume" @pointercancel="cancelVolumePreview" @blur="cancelVolumePreview">
   </label>
+  <p v-else role="status">{{ t(receiverVolume.busy?'volume.loading':'volume.unknown') }}</p>
   <p v-if="isLocal&&receiverVolume.muted">{{ t('volume.windowsMuted') }}</p>
   <p v-if="receiverVolume.error||(!receiverVolume.initialized&&!receiverVolume.busy&&(isLocal||supported('SetVolume')))" class="error" role="alert">{{ localizeError(receiverVolume.error||'volume.selectionFailed') }} <button type="button" :disabled="busy||receiverVolume.busy" @click="loadVolume">{{ t('volume.retry') }}</button></p>
   <p v-if="message" role="status">{{ t(message) }}</p>

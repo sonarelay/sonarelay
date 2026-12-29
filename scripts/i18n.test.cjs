@@ -96,25 +96,32 @@ test('a previously saved streaming service is ignored on startup',async()=>{
   assert.ok(!reads.includes('selectedService'));
  } finally { localStorage.getItem=getItem; }
 });
-test('relay keeps receiver volume controls visible and respects unsupported outputs',async()=>{
+test('relay shows receiver controls only when volume is available',async()=>{
  const DeviceControls=require('../src/renderer/src/components/DeviceControls.vue').default;
  const {useDevices}=require('../src/renderer/src/stores/devices.ts');
  const originalLive=window.bridge.onLiveState,originalVolume=window.bridge.receiverVolume,originalWindows=window.bridge.windowsVolume;
  try{
   selectLanguage('en');
-  for(const output of ['receiver','unsupported','local']){
+  for(const output of ['receiver','unavailable','unsupported','local']){
    const pinia=createPinia(),devices=useDevices(pinia);
    devices.selectedId=output==='local'?require('../src/renderer/src/services/output.ts').LOCAL_OUTPUT_ID:'speaker';
-   devices.state.devices=[{id:'speaker',name:'Test speaker',services:[],capabilities:output==='receiver'?['SetVolume']:[]}];
+   devices.state.devices=[{id:'speaker',name:'Test speaker',services:[],capabilities:output==='receiver'||output==='unavailable'?['SetVolume']:[]}];
    window.bridge.onLiveState=callback=>{callback({deviceId:'speaker',sessionId:'relay-test',active:true,playbackReady:true,volume:42});return ()=>{};};
-   window.bridge.receiverVolume=async(deviceId,value)=>({deviceId,volume:value??42});
+   window.bridge.receiverVolume=async(deviceId,value)=>{
+    if(output==='unavailable')throw new Error('volume.unavailable');
+    return {deviceId,volume:value??42};
+   };
    window.bridge.windowsVolume=async value=>({volume:value??55,muted:true});
-   const html=await renderToString(createSSRApp(DeviceControls).use(pinia).use(i18n));
-   assert.equal(html.includes('type="range"'),output!=='unsupported',output);
+   const renderControls=()=>renderToString(createSSRApp(DeviceControls).use(pinia).use(i18n));
+   const html=await renderControls();
+   assert.equal(html.includes('type="range"'),output==='local',output);
    if(output==='receiver')assert.ok(html.includes(en['volume.loading']),html);
    if(output==='local')assert.ok(html.includes(en['volume.windowsScope']),html);
 
    await new Promise(resolve=>setImmediate(resolve));
+   const settled=await renderControls();
+   assert.equal(settled.includes('type="range"'),output==='receiver'||output==='local',output);
+   assert.equal(settled.includes(en['volume.unknown']),output==='unavailable'||output==='unsupported',output);
    if(output==='receiver')assert.equal(require('../src/renderer/src/stores/receiver-volume.ts').useReceiverVolume(pinia).value,10);
    if(output==='local'){const volume=require('../src/renderer/src/stores/receiver-volume.ts').useReceiverVolume(pinia);assert.equal(volume.value,10);assert.equal(volume.muted,true);}
   }
