@@ -2,6 +2,13 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.5] - 2026-12-30
+
+- Resolve the Yandex Music desktop media session to its Unicode executable name for process audio capture.
+- Prefer the current Windows media source by ID and ignore retained sessions from exited known applications.
+- Clear stale metadata and restart an unresponsive media monitor; stop the old relay when its source pauses or disappears.
+- Document automatic receiver discovery and Windows private-network and firewall setup in Russian and English.
+
 ## [0.0.4] - 2026-12-29
 
 - Hide the volume slider when receiver volume control is unavailable and show where to adjust the volume.

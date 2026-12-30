@@ -101,10 +101,6 @@ class LoopbackSource implements AudioSource {
 }
 
 type CurrentMedia = Omit<MusicPlaybackSnapshot, 'trackId'> & { artwork: string | null };
-function executable(sourceId: string) {
-  const named: Record<string, string> = { chrome: 'chrome.exe', msedge: 'msedge.exe', microsoftedge: 'msedge.exe', firefox: 'firefox.exe', roon: 'Roon.exe' };
-  return named[sourceId.toLowerCase()] ?? (/^[a-z\d_.-]+\.exe$/i.test(sourceId) ? sourceId : undefined);
-}
 
 export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: MusicMetadataSnapshot) => void) {
   let snapshot: MusicMetadataSnapshot = { artwork: null, updatedAt: 0, error: '' };
@@ -113,6 +109,7 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
   let lastUpdate = 0;
   let retry: NodeJS.Timeout | undefined;
   let child: ChildProcessWithoutNullStreams | undefined;
+  let restarting: Promise<void> | undefined;
   const publish = (next: MusicMetadataSnapshot) => {
     snapshot = next;
     if (!ui.isDestroyed()) ui.send('metadata:state', next);
@@ -120,6 +117,8 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
   };
   const empty = (error = '') => ({ artwork: null, updatedAt: Date.now(), error });
   const start = () => {
+    if (stopping) return;
+    lastUpdate = Date.now();
     playbackLog('media.monitorStart');
     const process = child = launch('gsmtc.ps1');
     const lines = createInterface({ input: process.stdout });
@@ -129,7 +128,7 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
       console.error(error);
     });
     lines.on('line', line => {
-      if (stopping) return;
+      if (stopping || child !== process) return;
       let media: CurrentMedia | null;
       try { media = JSON.parse(line) as CurrentMedia | null; }
       catch { return; }
@@ -146,9 +145,10 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
     });
     process.once('close', (code, signal) => {
       lines.close();
-      if (stopping) return;
+      if (stopping || child !== process) return;
       playbackLog('media.monitorExit', { code, signal });
       sourceId = undefined;
+      child = undefined;
       publish(empty('monitor.unavailable'));
       retry = setTimeout(start, 3000);
     });
@@ -158,17 +158,26 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
     return snapshot;
   });
   if (process.platform === 'win32') start();
+  const watchdog = setInterval(() => {
+    if (stopping || !child || Date.now() - lastUpdate < 10000) return;
+    const stalled = child;
+    child = undefined;
+    sourceId = undefined;
+    playbackLog('media.monitorStalled');
+    publish(empty('monitor.unavailable'));
+    // Ignore late output from the old helper and restart only after it exits.
+    restarting = close(stalled).then(() => { if (!stopping && !child) start(); });
+  }, 1000);
   return {
     async capture() {
       const current = sourceId;
-      const image = process.platform === 'win32' && current && executable(current);
-      if (!image || Date.now() - lastUpdate > 5000) {
+      if (process.platform !== 'win32' || !current || Date.now() - lastUpdate > 5000) {
         playbackLog('capture.noSource', { source: current, stale: Date.now() - lastUpdate > 5000 });
         throw new Error('monitor.noSource');
       }
       let pid: number;
       try {
-        const result = await promisify(execFile)(powershell, args('media-process.ps1', '-Executable', image, '-ProfileDirectory', app.getPath('userData')),
+        const result = await promisify(execFile)(powershell, args('media-process.ps1', '-SourceId', current, '-ProfileDirectory', app.getPath('userData')),
           { windowsHide: true, timeout: 5000 });
         pid = Number(result.stdout.trim());
         if (!Number.isInteger(pid) || pid <= 0 || current !== sourceId) throw new Error();
@@ -181,8 +190,10 @@ export function registerWindowsMedia(ui: WebContents, onSnapshot?: (snapshot: Mu
     async dispose() {
       stopping = true;
       clearTimeout(retry);
+      clearInterval(watchdog);
       ipcMain.removeHandler('metadata:get');
       if (child) await close(child);
+      await restarting;
     },
   };
 }

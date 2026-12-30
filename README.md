@@ -30,10 +30,17 @@ npm.cmd start
 ```
 
 1. Включите музыку во внешнем Chrome, Edge, Firefox или другом Windows-приложении, которое публикует медиасеанс.
-2. Для сетевой трансляции выберите интерфейс и ресивер в одной локальной сети. Поддерживаются DLNA, BluOS, Google Cast, AirPlay 2 и Squeezelite.
+2. Для сетевой трансляции выберите ресивер в списке «Приёмник». SonaRelay автоматически ищет устройства в локальной сети. Поддерживаются DLNA, BluOS, Google Cast, AirPlay 2 и Squeezelite.
 3. Управляйте треками в исходном приложении. В SonaRelay можно выбрать выход и отрегулировать его громкость.
 
 SonaRelay выбирает воспроизводящий сеанс GSMTC с приоритетом для текущего сеанса Windows. Для трансляции программа должна однозначно определить дерево процессов источника. Захват включает звук одновременно играющих вкладок этого браузера. Локальное воспроизведение продолжается. Выход «Этот компьютер» управляет общей громкостью Windows.
+
+### Если SonaRelay не видит сетевой приёмник
+
+1. Включите приёмник и убедитесь, что он и компьютер подключены к одной локальной сети. Гостевая сеть Wi-Fi может изолировать устройства друг от друга.
+2. В Windows откройте **Параметры → Сеть и Интернет → свойства текущего подключения**. Для доверенной домашней сети выберите профиль **«Частная сеть»**. [Настройки сети Windows](https://support.microsoft.com/ru-ru/windows/experience/connectivity-networking/essential-network-settings-and-tasks-in-windows)
+3. Откройте **Безопасность Windows → Брандмауэр и защита сети → Разрешить работу с приложением через брандмауэр → Изменить параметры**. Отметьте **«Частная»** для SonaRelay. Если приложения нет в списке, нажмите **«Разрешить другое приложение»**, укажите установленный `SonaRelay.exe` и подтвердите изменения. [Разрешение приложения в брандмауэре Windows](https://support.microsoft.com/ru-ru/windows/security/firewall/risks-of-allowing-apps-through-windows-firewall)
+4. Дождитесь очередного автоматического поиска или перезапустите SonaRelay и проверьте список **«Приёмник»**.
 
 ### Как передаётся звук
 
@@ -61,11 +68,18 @@ SonaRelay is a compact, always-on-top Windows media panel. It displays the artis
 
 Windows 11 x64 is recommended for network streaming. Per-app audio capture may also work on an updated Windows 10 22H2 x64 installation. SonaRelay streaming on that Windows version has yet to be tested.
 
-To run from source, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.cmd start` in PowerShell from the project directory. Start music in an external browser or another Windows app that publishes a media session. Select a network interface and a receiver on your LAN to stream to DLNA, BluOS, Google Cast, AirPlay 2 or Squeezelite. Control the track in the source app and the output volume in SonaRelay.
+To run from source, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.cmd start` in PowerShell from the project directory. Start music in an external browser or another Windows app that publishes a media session. SonaRelay automatically discovers receivers on your local network. Select a receiver from the Receiver list to stream to DLNA, BluOS, Google Cast, AirPlay 2 or Squeezelite. Control the track in the source app and the output volume in SonaRelay.
 
 Download the Windows x64 installer from [GitHub Releases](https://github.com/sonarelay/sonarelay/releases/latest). See [RELEASE.md](RELEASE.md) for build and release commands.
 
 Capture requires an identifiable source process tree and includes audio from other playing tabs in the same browser. Local playback continues. **This computer** controls Windows master volume.
+
+### If SonaRelay cannot find a network receiver
+
+1. Turn on the receiver and make sure it is on the same local network as your computer. Guest Wi-Fi can isolate devices from each other.
+2. In Windows, open **Settings → Network & internet → Properties** for your current connection. For a trusted home network, select the **Private network** profile. [Windows network settings](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/essential-network-settings-and-tasks-in-windows)
+3. Open **Windows Security → Firewall & network protection → Allow an app through firewall → Change settings**. Check **Private** for SonaRelay. If it is missing from the list, select **Allow another app**, choose the installed `SonaRelay.exe`, and save your changes. [Allowing an app through Windows Firewall](https://support.microsoft.com/en-us/windows/security/firewall/risks-of-allowing-apps-through-windows-firewall)
+4. Wait for the next automatic scan or restart SonaRelay, then check the **Receiver** list.
 
 ### Audio streaming
 

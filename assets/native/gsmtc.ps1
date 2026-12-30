@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
+. (Join-Path $PSScriptRoot 'media-session.ps1')
 $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]
 $mediaType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]
 $imageType = [Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime]
@@ -86,19 +87,21 @@ try {
     $manager = Receive-WinRT ($managerType::RequestAsync()) $managerType
     while (!$stop.IsCompleted) {
         $current = $manager.GetCurrentSession()
+        $candidates = @()
+        foreach ($item in $manager.GetSessions()) {
+            try { $candidates += @{ Session = $item; Playback = $item.GetPlaybackInfo() } }
+            catch { [Console]::Error.WriteLine($_.Exception.GetBaseException().Message.Trim()) }
+        }
+        $runningNames = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId } | ForEach-Object ProcessName)
+        $choice = Select-MediaSession $candidates ([string]$current.SourceAppUserModelId) $runningNames
         $selected = $null
         $playing = $false
-        foreach ($item in $manager.GetSessions()) {
-            $playbackInfo = $item.GetPlaybackInfo()
-            $isPlaying = $playbackInfo.PlaybackStatus.ToString() -eq 'Playing'
-            if ($null -eq $selected -or ($isPlaying -and !$playing) -or
-                ($isPlaying -eq $playing -and [object]::ReferenceEquals($item, $current))) {
-                $selected = $item
-                $selectedPlayback = $playbackInfo
-                $playing = $isPlaying
-                $rate = $playbackInfo.PlaybackRate
-                $sessionPlaybackType = $playbackInfo.PlaybackType
-            }
+        if ($null -ne $choice) {
+            $selected = $choice.Session
+            $selectedPlayback = $choice.Playback
+            $playing = [string]$selectedPlayback.PlaybackStatus -eq 'Playing'
+            $rate = $selectedPlayback.PlaybackRate
+            $sessionPlaybackType = $selectedPlayback.PlaybackType
         }
         $result = $null
         if ($null -ne $selected) {

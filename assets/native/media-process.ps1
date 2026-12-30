@@ -1,9 +1,11 @@
 param(
-    [Parameter(Mandatory = $true)][string]$Executable,
+    [Parameter(Mandatory = $true)][string]$SourceId,
     [string]$ProfileDirectory
 )
 $ErrorActionPreference = 'Stop'
-if ($Executable -notmatch '^[a-zA-Z0-9_.-]+\.exe$') { exit 1 }
+. (Join-Path $PSScriptRoot 'media-session.ps1')
+$Executable = Get-MediaExecutable $SourceId
+if (!$Executable) { exit 1 }
 $sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId
 $processes = @(Get-CimInstance Win32_Process -Filter "Name = '$Executable' AND SessionId = $sessionId")
 $ids = @($processes | ForEach-Object ProcessId)

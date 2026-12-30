@@ -71,7 +71,7 @@ async function routeSelection(id:string){
 }
 watch([()=>devices.selectedId,()=>props.sourceId,()=>props.playing],([id,source,playing],previous)=>{
  if(id!==previous?.[0])volumeDraft.value=undefined;
- if(id!==previous?.[0]||source!==previous?.[1]||(playing&&!isLive.value))void routeSelection(id);
+ if(id!==previous?.[0]||source!==previous?.[1]||playing!==previous?.[2])void routeSelection(id);
 },{immediate:true});
 let volumeRefresh:ReturnType<typeof setInterval>|undefined;
 onMounted(()=>{volumeRefresh=setInterval(()=>{if(isLocal.value&&!receiverVolume.busy&&!volumeDraft.value&&!disposed)void receiverVolume.request(LOCAL_OUTPUT_ID);},2500);});
