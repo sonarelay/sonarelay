@@ -87,6 +87,8 @@ Development uses `%APPDATA%\sonarelay-dev`, and installed builds use `%APPDATA%\
 
 ## Publish a stable release with GitHub Actions
 
+Write release notes for every beta and stable version in both languages. Within the version section of `CHANGELOG.md`, put the Russian notes under `**Русский**` and the English notes under `**English**`. These notes become the GitHub release description.
+
 Set a stable version in `package.json` and `package-lock.json` and add matching release notes to `CHANGELOG.md`. Commit and push all changes before tagging:
 
 ```powershell

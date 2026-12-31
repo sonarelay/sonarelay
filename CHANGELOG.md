@@ -2,7 +2,29 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.6] - 2026-12-31
+
+**Русский**
+
+- Приложение запускается на русском, если это основной язык Windows, и на английском во всех остальных случаях. Ручной выбор языка убран.
+- Из карточки текущего трека убраны длительность и тип воспроизведения.
+- Если данные о треке недоступны, приложение обычным текстом предлагает открыть сайт стриминга и включить музыку.
+
+**English**
+
+- Use Russian when it is the primary Windows language and English otherwise. Remove the manual language setting.
+- Hide duration and playback type in the current track card.
+- Show a neutral prompt to open a streaming site and start playback when media metadata is unavailable.
+
 ## [0.0.6-beta.1] - 2026-12-31
+
+**Русский**
+
+- Приложение запускается на русском, если это основной язык Windows, и на английском во всех остальных случаях. Ручной выбор языка убран.
+- Из карточки текущего трека убраны длительность и тип воспроизведения.
+- Если данные о треке недоступны, приложение обычным текстом предлагает открыть сайт стриминга и включить музыку.
+
+**English**
 
 - Use Russian when it is the primary Windows language and English otherwise. Remove the manual language setting.
 - Hide duration and playback type in the current track card.
