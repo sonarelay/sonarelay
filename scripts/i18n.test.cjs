@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {parse,compileScript}=require('@vue/compiler-sfc');
 const ts=require('typescript');
-const {createSSRApp,nextTick,watchEffect}=require('vue');
+const {createRenderer,createSSRApp,h,nextTick,ref,watchEffect}=require('vue');
 const {createPinia}=require('pinia');
 const {renderToString}=require('@vue/server-renderer');
 const en=require('../src/shared/locales/en.json'),ru=require('../src/shared/locales/ru.json');
@@ -132,6 +132,60 @@ test('relay shows receiver controls only when volume is available',async()=>{
    if(output==='local'){const volume=require('../src/renderer/src/stores/receiver-volume.ts').useReceiverVolume(pinia);assert.equal(volume.value,10);assert.equal(volume.muted,true);}
   }
  }finally{window.bridge.onLiveState=originalLive;window.bridge.receiverVolume=originalVolume;window.bridge.windowsVolume=originalWindows;}
+});
+
+test('a brief pause in the same browser keeps the relay connected',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const DeviceControls=require('../src/renderer/src/components/DeviceControls.vue').default;
+ const {useDevices}=require('../src/renderer/src/stores/devices.ts');
+ const playing=ref(true);
+ const pinia=createPinia(), devices=useDevices(pinia);
+ devices.selectedId='speaker';
+ devices.state.devices=[{id:'speaker',name:'Test speaker',services:[]}];
+ const bridge=window.bridge, original={...bridge};
+ const stopped=[];
+ let emitLive;
+ let starts=0;
+ Object.assign(bridge,{
+  onLiveState:callback=>{emitLive=callback;return ()=>{};},
+  liveBegin:async()=>({sessionId:String(++starts)}),
+  liveConnect:async sessionId=>emitLive({deviceId:'speaker',sessionId,active:true,playbackReady:true}),
+  liveStop:async sessionId=>stopped.push(sessionId),
+ });
+ const noop=()=>{};
+ const node=()=>({});
+ const renderer=createRenderer({
+  createElement:node,createText:node,createComment:node,insert:noop,remove:noop,
+  setText:noop,setElementText:noop,parentNode:node,nextSibling:()=>null,patchProp:noop,
+ });
+ const app=renderer.createApp({render:()=>h(DeviceControls,{sourceId:'Chrome',playing:playing.value})}).use(pinia).use(i18n);
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ app.mount({});
+ try {
+  await settle();
+  assert.equal(starts,1);
+  playing.value=false;
+  await nextTick();
+  t.mock.timers.tick(2100);
+  await settle();
+  assert.deepEqual(stopped,[]);
+  playing.value=true;
+  await settle();
+  assert.equal(starts,1);
+  t.mock.timers.tick(4000);
+  await settle();
+  assert.deepEqual(stopped,[]);
+  playing.value=false;
+  await nextTick();
+  t.mock.timers.tick(4000);
+  await settle();
+  assert.deepEqual(stopped,['1']);
+ } finally {
+  app.unmount();
+  await settle();
+  for(const key of Object.keys(bridge))if(!(key in original))delete bridge[key];
+  Object.assign(bridge,original);
+ }
 });
 
 test('Vue templates and scripts contain no hardcoded user-facing copy',()=>{

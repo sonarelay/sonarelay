@@ -17,6 +17,8 @@ const routeError=ref('');
 const busy=ref(false),message=ref(''),live=ref<LiveState>();
 const waitingSince=ref<number|null>(null);
 let revision=0,disposed=false;
+const sourcePauseGraceMs=4000;
+let pauseTimer:ReturnType<typeof setTimeout>|undefined;
 const selected=computed(()=>devices.state.devices.find(d=>d.id===devices.selectedId));
 const isLocal=computed(()=>devices.selectedId===LOCAL_OUTPUT_ID);
 const isLive=computed(()=>live.value?.active===true && live.value.deviceId===devices.selectedId);
@@ -70,12 +72,26 @@ async function routeSelection(id:string){
  finally{if(current===revision&&!disposed)busy.value=false;}
 }
 watch([()=>devices.selectedId,()=>props.sourceId,()=>props.playing],([id,source,playing],previous)=>{
+ const wasWaitingForResume=pauseTimer!==undefined;
+ clearTimeout(pauseTimer);
+ pauseTimer=undefined;
  if(id!==previous?.[0])volumeDraft.value=undefined;
- if(id!==previous?.[0]||source!==previous?.[1]||playing!==previous?.[2])void routeSelection(id);
+ if(id===previous?.[0]&&source&&source===previous?.[1]&&isLive.value){
+  // Browser tab handoffs can briefly pause media metadata without changing the capture process.
+  if(!playing){
+   pauseTimer=setTimeout(()=>{
+    pauseTimer=undefined;
+    void routeSelection(id);
+   },sourcePauseGraceMs);
+   return;
+  }
+  if(wasWaitingForResume)return;
+ }
+ void routeSelection(id);
 },{immediate:true});
 let volumeRefresh:ReturnType<typeof setInterval>|undefined;
 onMounted(()=>{volumeRefresh=setInterval(()=>{if(isLocal.value&&!receiverVolume.busy&&!volumeDraft.value&&!disposed)void receiverVolume.request(LOCAL_OUTPUT_ID);},2500);});
-onUnmounted(()=>{disposed=true;revision++;clearInterval(volumeRefresh);receiverVolume.reset();unsubscribe();void router.stop().catch(console.error);});
+onUnmounted(()=>{disposed=true;revision++;clearTimeout(pauseTimer);clearInterval(volumeRefresh);receiverVolume.reset();unsubscribe();void router.stop().catch(console.error);});
 async function loadVolume(){
  const id=devices.selectedId;
  if(!receiverVolume.initialized){

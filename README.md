@@ -2,38 +2,29 @@
 
 <p align="center"><img src="assets/logo.svg" alt="SonaRelay" width="240"></p>
 
-**Слушайте звук с Windows на любимой акустике.** SonaRelay передаёт музыку из браузера и других приложений на сетевые колонки и ресиверы. Выберите, где будет играть звук, настройте громкость и следите за текущим треком в компактном окне.
+**Слушайте звук с Windows на любимой акустике.** SonaRelay передаёт музыку из браузера и других приложений на сетевые колонки и ресиверы. Выберите, где будет играть звук, настройте громкость на совместимом приёмнике и следите за текущим треком в компактном окне.
 
 Поддерживаются DLNA, BluOS, Google Cast, AirPlay 2 и Squeezelite (SlimProto).
 
-[Русский](#русский) · [English](#english)
+[Русский](#русский) · [English](#english) · [Проверенные устройства / Tested devices](#проверенные-устройства--tested-devices)
 
-**[Скачать последнюю стабильную версию / Download the latest stable release](https://github.com/sonarelay/sonarelay/releases/latest)**
+**[Скачать установщик для Windows x64 / Download the Windows x64 installer](https://github.com/sonarelay/sonarelay/releases/latest)**
 
 ## Русский
 
-SonaRelay показывает текущую композицию Windows в компактном окне поверх других приложений и передаёт звук на сетевой ресивер. GSMTC предоставляет исполнителя, название и обложку. WASAPI Process Loopback захватывает PCM из дерева процессов исходного приложения.
+### Быстрый старт
 
-<video src="assets/SonaRelay-DA-Stereo-RU.mp4" controls preload="metadata"></video>
+Рекомендуется **Windows 11 x64**. Компьютер и приёмник должны быть в одной локальной сети. На обновлённой Windows 10 22H2 x64 захват звука приложений может работать, сетевую трансляцию на этой версии пока не проверяли.
 
-[Открыть демонстрацию SonaRelay на русском (MP4)](assets/SonaRelay-DA-Stereo-RU.mp4)
+1. Откройте [последний релиз](https://github.com/sonarelay/sonarelay/releases/latest). В разделе **Assets** скачайте файл вида `SonaRelay-Setup-<версия>-x64.exe`, запустите установщик и откройте SonaRelay.
+2. Включите музыку в Chrome, Edge, Firefox или другом приложении Windows, которое передаёт системе сведения о воспроизведении.
+3. Выберите сетевое устройство в списке **«Приёмник»**. SonaRelay ищет устройства автоматически. Треки переключайте в исходном приложении.
 
-### Запуск
+Звук может продолжать играть на компьютере. В SonaRelay можно менять громкость приёмника, если устройство поддерживает эту команду. Выход **«Этот компьютер»** управляет общей громкостью Windows.
 
-Для сетевой трансляции рекомендуется Windows 11 x64. На обновлённой Windows 10 22H2 x64 захват звука приложений тоже может работать. Трансляция через SonaRelay на этой версии Windows пока не проверена.
+![Окно SonaRelay с выбранным приёмником WiiM Pro-E18E](assets/screenshot-sonarelay.png)
 
-Для запуска из исходников нужны Node.js 24 и npm. Из папки проекта в PowerShell выполните:
-
-```powershell
-npm.cmd ci
-npm.cmd start
-```
-
-1. Включите музыку во внешнем Chrome, Edge, Firefox или другом Windows-приложении, которое публикует медиасеанс.
-2. Для сетевой трансляции выберите ресивер в списке «Приёмник». SonaRelay автоматически ищет устройства в локальной сети. Поддерживаются DLNA, BluOS, Google Cast, AirPlay 2 и Squeezelite.
-3. Управляйте треками в исходном приложении. В SonaRelay можно выбрать выход и отрегулировать его громкость.
-
-SonaRelay выбирает воспроизводящий сеанс GSMTC с приоритетом для текущего сеанса Windows. Для трансляции программа должна однозначно определить дерево процессов источника. Захват включает звук одновременно играющих вкладок этого браузера. Локальное воспроизведение продолжается. Выход «Этот компьютер» управляет общей громкостью Windows.
+[Не вижу свой приёмник](#если-sonarelay-не-видит-сетевой-приёмник)
 
 ### Если SonaRelay не видит сетевой приёмник
 
@@ -42,7 +33,15 @@ SonaRelay выбирает воспроизводящий сеанс GSMTC с п
 3. Откройте **Безопасность Windows → Брандмауэр и защита сети → Разрешить работу с приложением через брандмауэр → Изменить параметры**. Отметьте **«Частная»** для SonaRelay. Если приложения нет в списке, нажмите **«Разрешить другое приложение»**, укажите установленный `SonaRelay.exe` и подтвердите изменения. [Разрешение приложения в брандмауэре Windows](https://support.microsoft.com/ru-ru/windows/security/firewall/risks-of-allowing-apps-through-windows-firewall)
 4. Дождитесь очередного автоматического поиска или перезапустите SonaRelay и проверьте список **«Приёмник»**.
 
+### Приёмник виден, но звука нет
+
+Убедитесь, что в браузере или плеере идёт воспроизведение, в SonaRelay выбран нужный приёмник, а на приёмнике включён звук. Если устройство отображается с несколькими протоколами, попробуйте выбрать другой.
+
+Если звук не появился, [сообщите о проблеме](https://github.com/sonarelay/sonarelay/issues). Укажите модель приёмника, протокол, версию Windows и SonaRelay, приложение-источник и что происходит после выбора приёмника.
+
 ### Как передаётся звук
+
+SonaRelay показывает исполнителя, название и обложку в компактном окне поверх других приложений. Данные о треке поступают через GSMTC. SonaRelay отдаёт приоритет текущему медиасеансу Windows и использует WASAPI Process Loopback для захвата звука из дерева процессов источника. Захват может включать звук нескольких одновременно играющих вкладок одного браузера.
 
 WASAPI захватывает звук приложения в стерео PCM 44,1 кГц / 16 бит. Дальнейшая обработка зависит от выхода.
 
@@ -56,23 +55,21 @@ WASAPI захватывает звук приложения в стерео PCM 
 
 ## English
 
-**Play audio from Windows on your favorite speakers.** SonaRelay streams music from your browser and other apps to network speakers and receivers. Choose where to listen, adjust the volume, and see what’s playing in a compact window.
+SonaRelay streams audio from Windows browsers and other apps to network speakers and receivers over DLNA, BluOS, Google Cast, AirPlay 2, or Squeezelite (SlimProto).
 
-Supported outputs include DLNA, BluOS, Google Cast, AirPlay 2, and Squeezelite (SlimProto).
+### Quick start
 
-SonaRelay is a compact, always-on-top Windows media panel. It displays the artist, track and artwork from GSMTC and relays PCM from the source process tree using WASAPI Process Loopback.
+**Windows 11 x64** is recommended. Connect your PC and receiver to the same local network. App audio capture may work on an updated Windows 10 22H2 x64 installation. Network streaming is untested on that version.
 
-<video src="assets/SonaRelay-DA-Stereo-EN.mp4" controls preload="metadata"></video>
+1. Open the [latest release](https://github.com/sonarelay/sonarelay/releases/latest). Under **Assets**, download the file named like `SonaRelay-Setup-<version>-x64.exe`, run the installer, and open SonaRelay.
+2. Start playing music in Chrome, Edge, Firefox, or another Windows app that reports playback to Windows.
+3. Select a network device from the **Receiver** list. SonaRelay discovers devices automatically. Use the source app to change tracks.
 
-[Open the SonaRelay demo in English (MP4)](assets/SonaRelay-DA-Stereo-EN.mp4)
+Audio can continue playing on your PC. You can adjust the receiver volume in SonaRelay if the device supports volume control. **This computer** controls the Windows master volume.
 
-Windows 11 x64 is recommended for network streaming. Per-app audio capture may also work on an updated Windows 10 22H2 x64 installation. SonaRelay streaming on that Windows version has yet to be tested.
+![SonaRelay window with the WiiM Pro-E18E receiver selected](assets/screenshot-sonarelay.png)
 
-To run from source, install Node.js 24 and npm, then run `npm.cmd ci` and `npm.cmd start` in PowerShell from the project directory. Start music in an external browser or another Windows app that publishes a media session. SonaRelay automatically discovers receivers on your local network. Select a receiver from the Receiver list to stream to DLNA, BluOS, Google Cast, AirPlay 2 or Squeezelite. Control the track in the source app and the output volume in SonaRelay.
-
-Download the Windows x64 installer from [GitHub Releases](https://github.com/sonarelay/sonarelay/releases/latest). See [RELEASE.md](RELEASE.md) for build and release commands.
-
-Capture requires an identifiable source process tree and includes audio from other playing tabs in the same browser. Local playback continues. **This computer** controls Windows master volume.
+[Receiver missing from the list](#if-sonarelay-cannot-find-a-network-receiver)
 
 ### If SonaRelay cannot find a network receiver
 
@@ -81,7 +78,15 @@ Capture requires an identifiable source process tree and includes audio from oth
 3. Open **Windows Security → Firewall & network protection → Allow an app through firewall → Change settings**. Check **Private** for SonaRelay. If it is missing from the list, select **Allow another app**, choose the installed `SonaRelay.exe`, and save your changes. [Allowing an app through Windows Firewall](https://support.microsoft.com/en-us/windows/security/firewall/risks-of-allowing-apps-through-windows-firewall)
 4. Wait for the next automatic scan or restart SonaRelay, then check the **Receiver** list.
 
+### The receiver appears, but there is no sound
+
+Check that audio is playing in the source app, the intended receiver is selected in SonaRelay, and the receiver is unmuted. If SonaRelay lists the same device under multiple protocols, try another one.
+
+If there is still no sound, [report the issue](https://github.com/sonarelay/sonarelay/issues). Include the receiver model, protocol, Windows and SonaRelay versions, source app, and what happens after you select the receiver.
+
 ### Audio streaming
+
+SonaRelay shows the artist, track, and artwork in a compact always-on-top window using GSMTC. It prioritizes the current Windows media session and uses WASAPI Process Loopback to capture audio from the source process tree. Capture can include audio from multiple tabs playing in the same browser.
 
 WASAPI captures the app's audio as 44.1 kHz, 16-bit stereo PCM. Each output handles it as follows.
 
@@ -95,6 +100,15 @@ WASAPI captures the app's audio as 44.1 kHz, 16-bit stereo PCM. Each output hand
 
 ## Разработка / Development
 
+Для запуска из исходников установите Node.js 24 и npm, затем выполните команды из папки проекта в PowerShell.
+
+To run from source, install Node.js 24 and npm, then run these commands in PowerShell from the project directory.
+
+```powershell
+npm.cmd ci
+npm.cmd start
+```
+
 ```powershell
 npm.cmd run check
 npm.cmd test
@@ -104,6 +118,10 @@ npm.cmd run build
 [Релизы и обновления / Releases and updates](RELEASE.md) · [История версий / Changelog](CHANGELOG.md) · [Лицензия / License](LICENSE)
 
 ## Проверенные устройства / Tested devices
+
+В таблице перечислены модели, которые уже проверяли с SonaRelay.
+
+The table lists models already tested with SonaRelay.
 
 ✅ — работает, проверено с SonaRelay. <img src="assets/protocol-unsupported.svg" alt="Не поддерживается / Not supported" width="18" height="18"> — протокол не поддерживается устройством.
 

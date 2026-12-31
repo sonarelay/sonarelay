@@ -2,6 +2,18 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.7] - 2026-12-31
+
+**Русский**
+
+- Сохраняем соединение с приёмником до четырёх секунд, когда тот же источник сообщает о паузе. Это помогает избежать повторного подключения при открытии второй вкладки Яндекс Музыки.
+- Обновили инструкции по установке и подключению приёмника в README и заменили видеодемонстрации скриншотом SonaRelay.
+
+**English**
+
+- Keep the receiver connected for up to four seconds when the same source reports a pause. This avoids reconnecting when opening a second Yandex Music tab briefly interrupts the playback status.
+- Updated the README setup and receiver troubleshooting instructions and replaced the demo videos with a SonaRelay screenshot.
+
 ## [0.0.6] - 2026-12-31
 
 **Русский**
