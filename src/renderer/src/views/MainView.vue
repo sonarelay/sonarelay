@@ -8,7 +8,6 @@ import { useCurrentMedia } from '../services/current-media';
 import { useDevices } from '../stores/devices';
 import DeviceList from '../components/DeviceList.vue';
 import DeviceControls from '../components/DeviceControls.vue';
-import AppSettings from '../components/AppSettings.vue';
 import AppUpdates from '../components/AppUpdates.vue';
 const store = useDevices();
 const media = useCurrentMedia();
@@ -27,7 +26,6 @@ onUnmounted(() => { disposed = true; cleanup?.(); });
     <p class="error" v-if="store.state.error" role="alert">{{ localizeError(store.state.error) }}</p>
     <DeviceList />
     <DeviceControls :source-id="media?.playback?.sourceId" :playing="media?.playback?.playing ?? false" />
-    <AppSettings />
     <AppUpdates />
   </aside>
 </template>

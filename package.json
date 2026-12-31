@@ -1,6 +1,6 @@
 {
   "name": "sonarelay",
-  "version": "0.0.5",
+  "version": "0.0.6-beta.1",
   "description": "SonaRelay - Windows network audio relay",
   "private": true,
   "main": "out/main/index.js",

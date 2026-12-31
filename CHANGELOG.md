@@ -2,6 +2,12 @@
 
 Versions follow Semantic Versioning. Stable releases use `x.y.z`; beta releases use `x.y.z-beta.N`.
 
+## [0.0.6-beta.1] - 2026-12-31
+
+- Use Russian when it is the primary Windows language and English otherwise. Remove the manual language setting.
+- Hide duration and playback type in the current track card.
+- Show a neutral prompt to open a streaming site and start playback when media metadata is unavailable.
+
 ## [0.0.5] - 2026-12-30
 
 - Resolve the Yandex Music desktop media session to its Unicode executable name for process audio capture.

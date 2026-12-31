@@ -1,10 +1,8 @@
 import { createI18n } from 'vue-i18n';
-import { watch } from 'vue';
 import en from '../../../shared/locales/en.json';
 import ru from '../../../shared/locales/ru.json';
-import { initialLanguage, isLanguage, languageStorageKey, supportedLanguages } from '../../../shared/language';
+import { detectLanguage } from '../../../shared/language';
 
-export { supportedLanguages };
 export const i18n = createI18n({
   legacy: false,
   locale: 'en',
@@ -21,24 +19,11 @@ export const i18n = createI18n({
 });
 
 export async function initializeLanguage() {
-  let saved: string | null = null;
-  try { saved = localStorage.getItem(languageStorageKey); } catch { /* Storage may be unavailable. */ }
   let systemLanguage = '';
-  if (!isLanguage(saved)) {
-    try { systemLanguage = await window.bridge?.getSystemLanguage() || navigator.language; }
-    catch { systemLanguage = navigator.language; }
-  }
-  i18n.global.locale.value = initialLanguage(saved, systemLanguage);
+  try { systemLanguage = await window.bridge.getSystemLanguage(); }
+  catch { /* Fall back to English if the system language is unavailable. */ }
+  i18n.global.locale.value = detectLanguage(systemLanguage);
   document.documentElement.lang = i18n.global.locale.value;
-  try { localStorage.setItem(languageStorageKey, i18n.global.locale.value); } catch { /* Session only. */ }
-  watch(i18n.global.locale, value => {
-    document.documentElement.lang = value;
-    try { localStorage.setItem(languageStorageKey, value); } catch { /* The current session still works. */ }
-  }, { flush: 'sync' });
-}
-
-export function selectLanguage(value: string) {
-  if (isLanguage(value)) i18n.global.locale.value = value;
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

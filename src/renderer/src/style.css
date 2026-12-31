@@ -21,7 +21,7 @@ body { margin: 0; overflow: hidden; }
   .panel .empty { padding: 6px 0; }
   .panel .empty p { margin: 4px 0 0; }
   .panel > .error { margin: 6px 0; }
-  .panel > .controls, .panel > .app-settings { margin-top: 10px; padding-top: 8px; }
+  .panel > .controls { margin-top: 10px; padding-top: 8px; }
   .panel > .controls { gap: 6px; }
 }
 .brand { font-size: 11px; letter-spacing: 2px; color: #a9b7ff; }

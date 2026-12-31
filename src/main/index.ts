@@ -75,7 +75,7 @@ app.whenReady().then(() => {
   startPlaybackLog(app.getPath('userData'), app.getVersion());
   ipcMain.handle('app:system-language', event => {
     if (!BrowserWindow.getAllWindows().some(window => window.webContents === event.sender)) throw new Error('Forbidden');
-    return app.getSystemLocale();
+    return app.getPreferredSystemLanguages()[0] ?? '';
   });
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

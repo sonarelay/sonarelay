@@ -9,26 +9,33 @@ const {createPinia}=require('pinia');
 const {renderToString}=require('@vue/server-renderer');
 const en=require('../src/shared/locales/en.json'),ru=require('../src/shared/locales/ru.json');
 const {message}=require('../src/shared/messages.ts');
-const {initialLanguage,detectLanguage,languageStorageKey}=require('../src/shared/language.ts');
+const {detectLanguage}=require('../src/shared/language.ts');
 const values=new Map();
 global.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
 global.document={documentElement:{lang:'en'}};
 global.window={bridge:{getSystemLanguage:async()=>'ru-RU',onLiveState:()=>()=>{}}};
-const {i18n,initializeLanguage,selectLanguage,localizeMessage,localizeError}=require('../src/renderer/src/i18n/index.ts');
+const {i18n,initializeLanguage,localizeMessage,localizeError}=require('../src/renderer/src/i18n/index.ts');
 
-test('first-launch detection handles regional tags, unsupported locales and saved preferences',()=>{
+test('language detection handles regional tags and unsupported locales',()=>{
  assert.equal(detectLanguage('ru-RU'),'ru');assert.equal(detectLanguage('en_GB'),'en');
  assert.equal(detectLanguage('de-DE'),'en');assert.equal(detectLanguage(''),'en');
- assert.equal(initialLanguage('en','ru-RU'),'en');assert.equal(initialLanguage('ru','en-US'),'ru');
- assert.equal(initialLanguage('corrupt','ru-RU'),'ru');
 });
-test('first launch persists detected language; manual choice survives restart and OS changes',async()=>{
- await initializeLanguage();assert.equal(i18n.global.locale.value,'ru');
- assert.equal(document.documentElement.lang,'ru');assert.equal(values.get(languageStorageKey),'ru');
- selectLanguage('en');assert.equal(document.documentElement.lang,'en');assert.equal(values.get(languageStorageKey),'en');
- let called=false;window.bridge.getSystemLanguage=async()=>{called=true;return 'ru-RU';};
- await initializeLanguage();assert.equal(called,false);assert.equal(i18n.global.locale.value,'en');
- selectLanguage('invalid');assert.equal(i18n.global.locale.value,'en');
+test('startup follows the system language even when an old preference differs',async()=>{
+ const getSystemLanguage=window.bridge.getSystemLanguage;
+ try {
+  values.set('sonarelay.language','en');
+  await initializeLanguage();
+  assert.equal(i18n.global.locale.value,'ru');
+  assert.equal(document.documentElement.lang,'ru');
+  values.set('sonarelay.language','ru');
+  window.bridge.getSystemLanguage=async()=>'de-DE';
+  await initializeLanguage();
+  assert.equal(i18n.global.locale.value,'en');
+  assert.equal(document.documentElement.lang,'en');
+ } finally {
+  window.bridge.getSystemLanguage=getSystemLanguage;
+  values.delete('sonarelay.language');
+ }
 });
 test('locale catalogs have matching parameters and every message compiles in both languages',()=>{
  assert.deepEqual(Object.keys(en).sort(),Object.keys(ru).sort());
@@ -44,8 +51,8 @@ test('locale catalogs have matching parameters and every message compiles in bot
  }
 });
 test('active backend errors and status messages react to locale changes, including nested IPC errors',async()=>{
- selectLanguage('ru'); let rendered=''; const stop=watchEffect(()=>{rendered=localizeMessage('monitor.noPcm');});
- assert.equal(rendered,ru['monitor.noPcm']); selectLanguage('en'); await nextTick(); assert.equal(rendered,en['monitor.noPcm']); stop();
+ i18n.global.locale.value='ru'; let rendered=''; const stop=watchEffect(()=>{rendered=localizeMessage('monitor.noPcm');});
+ assert.equal(rendered,ru['monitor.noPcm']); i18n.global.locale.value='en'; await nextTick(); assert.equal(rendered,en['monitor.noPcm']); stop();
  assert.equal(localizeError(new Error("Error invoking remote method 'live:stop': Error: "+message('runtime092'))),en.runtime092);
  assert.equal(localizeMessage('PLAYING'),'Playing');assert.equal(localizeError('connect ECONNREFUSED 192.168.1.20'),en['errors.network']);
  assert.equal(localizeError('NotAllowedError: Permission denied'),en['errors.permission']);
@@ -57,13 +64,12 @@ require.extensions['.vue']=(module,filename)=>{
  const script=compileScript(descriptor,{id:'i18n-test',inlineTemplate:true});
  module._compile(ts.transpileModule(script.content,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,filename);
 };
-test('real interface renders both languages, preserves protocol names and exposes language selection',async()=>{
+test('real interface renders both languages and preserves protocol names',async()=>{
  const MainView=require('../src/renderer/src/views/MainView.vue').default;
  for(const locale of ['en','ru']){
-  selectLanguage(locale);
+  i18n.global.locale.value=locale;
   const app=createSSRApp(MainView).use(createPinia()).use(i18n);
   const html=await renderToString(app);
-  assert.ok(html.includes(locale==='en'?'Settings':'Настройки'));
   assert.ok(!html.includes('id="audio-output"'));
   assert.ok(!html.includes('for="audio-output"'));
   const DeviceList=require('../src/renderer/src/components/DeviceList.vue').default;
@@ -81,7 +87,7 @@ test('real interface renders both languages, preserves protocol names and expose
   store.state.scanning=true;
   assert.ok((await renderList()).includes('id="audio-output"'));
   assert.doesNotMatch(html, /<select class="service"|value="music\.yandex\.ru"/);
-  assert.ok(html.includes('id="language"'));assert.ok(html.includes('value="en"'));assert.ok(html.includes('value="ru"'));
+  assert.doesNotMatch(html,/class="app-settings"|id="language"/);
   for(const name of ['SonaRelay','DLNA','BluOS','Google Cast','AirPlay 2','Squeezelite'])assert.ok(html.includes(name),name);
   assert.ok(!html.includes('devices.local'));assert.ok(!html.includes('playback.onLocal'));
  }
@@ -101,7 +107,7 @@ test('relay shows receiver controls only when volume is available',async()=>{
  const {useDevices}=require('../src/renderer/src/stores/devices.ts');
  const originalLive=window.bridge.onLiveState,originalVolume=window.bridge.receiverVolume,originalWindows=window.bridge.windowsVolume;
  try{
-  selectLanguage('en');
+  i18n.global.locale.value='en';
   for(const output of ['receiver','unavailable','unsupported','local']){
    const pinia=createPinia(),devices=useDevices(pinia);
    devices.selectedId=output==='local'?require('../src/renderer/src/services/output.ts').LOCAL_OUTPUT_ID:'speaker';
